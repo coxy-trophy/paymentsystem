@@ -1,0 +1,38 @@
+// Prisma schema for payments
+// Run: npx prisma generate && npx prisma migrate dev --name init (or prisma db push)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Payment {
+  id               String   @id @default(cuid())
+  payerName        String
+  email            String
+  amount           Decimal  @db.Decimal(12, 2) // base amount
+  fee              Decimal  @db.Decimal(12, 2)
+  totalAmount      Decimal  @db.Decimal(12, 2)
+  reference        String   @unique
+  status           PaymentStatus @default(PENDING)
+  currency         String
+  paystackReference String?  @unique
+  createdAt        DateTime @default(now())
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
